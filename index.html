@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuck Norris Jokes</title>
+  <style>
+    /* Eliminar márgenes y padding por defecto */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background-color: #4a90e2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    /* Contenedor principal */
+    .contenedor {
+      background-color: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      max-width: 600px;
+      text-align: center;
+    }
+
+    /* Título principal */
+    h1 {
+      color: #333;
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+
+    /* Botón para obtener chistes */
+    button {
+      background-color: #e74c3c;
+      color: white;
+      padding: 15px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      margin-bottom: 30px;
+    }
+
+    /* Efecto cuando pasas el mouse sobre el botón */
+    button:hover {
+      background-color: #c0392b;
+    }
+
+    /* Área donde aparece el chiste */
+    .chiste {
+      background-color: #f39c12;
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      line-height: 1.5;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Contenedor principal de la página -->
+  <div class="contenedor">
+    <!-- Título de la aplicación -->
+    <h1>Chistes de Chuck Norris</h1>
+    
+    <!-- Botón para obtener un chiste nuevo -->
+    <button onclick="obtenerChiste()">¡Dame un chiste!</button>
+    
+    <!-- Área donde se muestra el chiste traducido -->
+    <div class="chiste" id="area-chiste">
+      ¿Quieres reírte un poco? Presiona el botón.
+    </div>
+  </div>
+
+  <script>
+    // Función para obtener un chiste nuevo
+    function obtenerChiste() {
+      // Obtener el elemento donde mostraremos el chiste
+      var areaChiste = document.getElementById('area-chiste');
+      
+      // Mostrar mensaje de carga
+      areaChiste.textContent = 'Cargando chiste...';
+      
+      // Obtener un chiste de la API de Chuck Norris
+      fetch('https://api.chucknorris.io/jokes/random')
+        .then(function(respuesta) {
+          return respuesta.json();
+        })
+        .then(function(datos) {
+          // El chiste viene en inglés
+          var chisteEnIngles = datos.value;
+          
+          // Preparar el chiste para traducirlo
+          var chisteParaTraducir = encodeURIComponent(chisteEnIngles);
+          
+          // URL para traducir de inglés a español
+          var urlTraduccion = 'https://api.mymemory.translated.net/get?q=' + chisteParaTraducir + '&langpair=en|es';
+          
+          // Traducir el chiste
+          fetch(urlTraduccion)
+            .then(function(respuestaTraduccion) {
+              return respuestaTraduccion.json();
+            })
+            .then(function(datosTraduccion) {
+              // Obtener el chiste traducido
+              var chisteTraducido = datosTraduccion.responseData.translatedText;
+              
+              // Mostrar el chiste traducido en la página
+              areaChiste.textContent = chisteTraducido;
+            })
+            .catch(function() {
+              // Si hay error en la traducción
+              areaChiste.textContent = 'No se pudo traducir el chiste.';
+            });
+        })
+        .catch(function() {
+          // Si hay error obteniendo el chiste
+          areaChiste.textContent = 'Ups... algo salió mal.';
+        });
+    }
+  </script>
+</body>
+</html>
